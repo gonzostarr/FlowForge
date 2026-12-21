@@ -1,0 +1,18 @@
+
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Start FlowForge API",
+            "type": "process",
+            "command": "uv",
+            "args": [
+                "run",
+                "uvicorn",
+                "flowforge.main:app",
+                "--reload"
+            ],
+            "problemMatcher": []
+        }
+    ]
+}
