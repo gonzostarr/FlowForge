@@ -1,73 +1,86 @@
-# 🏭 FlowForge Machinery
+# 🏭 FlowForge Machine Designs: 1.0 Prototype
+
+> **Every number is a playtest starting point, not a final value.**
+> Status: proposal, awaiting approval. MW means megawatts.
 
 ```text
-[ ⛏️ Extract ] ──▶ [ 🔥 Process ] ──▶ [ 📦 Produce ]
+                                   ┌─▶ [ Pressform: plates ] ─┐
+[ Borehawk ] ─▶ [ Emberforge ] ────┤                          ├─▶ [ Linkwright ] ─▶ frames
+    ore             ingots         └─▶ [ Pressform: rods ]  ──┘
 ```
 
-> **Dial:** every placed machine has one, a whole number from **50% to 150%**.
-> In formulas, `d` is the dial as a decimal (75% = 0.75).
-> Draft numbers. MW means megawatts.
+## ⚙️ Shared rules
 
----
+- **Dial:** whole number, 50% to 150%. `d` = `dial_percent` ÷ 100.
+- **Item rates:** `base_output_per_min`, `rate_per_min` or `output_rate_per_min`, each × `d`.
+- **Power:** `base_power_mw` × (0.6 × d + 0.4 × d²).
+- **Surplus:** reported as unused. **Shortage:** the machine makes less.
+- **Starved machines** still draw the power their dial asks for.
+- **Over the power cap:** every machine runs at (cap ÷ demand) speed.
 
-## ⛏️ Extraction
+## 🧱 Machines (at 100%)
 
-### Mining Rig Mk1 (Mark 1)
+| `name` | Role | Class | `id` (identifier) | `base_power_mw` | `footprint_tiles` | `build_cost_credits` |
+| --- | --- | --- | --- | :---: | :---: | :---: |
+| Borehawk Mk1 (Mark 1) | Mining Rig | Extractor | `mining_rig_mk1` | 10 | 4 | 100 |
+| Emberforge Mk1 | Smelter | Crafter | `smelter_mk1` | 6 | 6 | 150 |
+| Pressform Mk1 | Processor | Crafter | `processor_mk1` | 8 | 6 | 200 |
+| Linkwright Mk1 | Producer | Crafter | `producer_mk1` | 14 | 10 | 400 |
 
-*Digs raw ore from a deposit.*
+## 📜 Production (per minute at 100%)
 
-| ⚙️ Tier | ⚡ Power (MW) | 📐 Space | 💰 Credits |
-| :---: | :---: | :---: | :---: |
-| 1 | 10 × (0.6 × d + 0.4 × d²) | 4 | 100 |
+| Made in | Input | Output |
+| --- | --- | --- |
+| Borehawk | a deposit | 60 iron ore |
+| Emberforge | 24 iron ore | 12 iron ingots |
+| Pressform | 18 iron ingots | 9 iron plates |
+| Pressform | 12 iron ingots | 12 iron rods |
+| Linkwright | 9 iron plates + 12 iron rods | 3 frames |
 
-| 📥 Input per minute | 📤 Output per minute |
-| :---: | :---: |
-| None (digs a deposit) | 60 × d ore |
+## 🎯 Starter limits
 
-| Dial | 50% | 100% | 150% |
-| --- | :---: | :---: | :---: |
-| Input | None | None | None |
-| Output | 30 ore | 60 ore | 90 ore |
-| Power | 4 MW | 10 MW | 18 MW |
+| Power cap | Space | Credits |
+| :---: | :---: | :---: |
+| 60 MW | 48 | 1,500 |
 
-**Example at 80% (d = 0.8):** 48 ore out, 7.36 MW.
+## 🧩 The first puzzle
 
-⚖️ **Tradeoff:** more ore from the same space, but each ore costs more power.
+One Borehawk feeds one frame line, but that line needs **2.5 Emberforges**.
+The rest of the line: 1 Borehawk, 2 Pressforms, 1 Linkwright, all at 100%.
 
----
+| Emberforge choice | Whole line power | Space | Credits | Catch |
+| --- | :---: | :---: | :---: | --- |
+| 2 at 125% | 56.5 MW | 38 | 1,200 | Little power to spare |
+| 3 at 84% | 54.2 MW | 44 | 1,350 | Uses more space and credits |
+| 2 at 100% | 52 MW | 38 | 1,200 | Only 2.4 frames instead of 3 |
 
-## 🔥 Processing
+## 🎛️ What to play with
 
-### Smelter Mk1 (Mark 1)
+| If it feels... | Try changing |
+| --- | --- |
+| Too easy | Lower the power cap |
+| Too cramped | Raise the space limit |
+| Slowing down is always best | Raise credit costs |
+| Overclocking is never worth it | Lower the 0.4 penalty (and raise 0.6 to match) |
 
-*Melts iron ore into iron ingots.*
+## 🔮 Room to grow
 
-| ⚙️ Tier | ⚡ Power (MW) | 📐 Space | 💰 Credits |
-| :---: | :---: | :---: | :---: |
-| 1 | 6 × (0.6 × d + 0.4 × d²) | 6 | 150 |
+- IDs stay plain, so display names can change freely.
+- Higher tiers are new cards, such as `smelter_mk2`.
+- New materials are new recipe cards.
 
-| 📥 Input per minute | 📤 Output per minute |
-| :---: | :---: |
-| 30 × d iron ore | 15 × d iron ingots |
+## 🏷️ Field names
 
-| Dial | 50% | 100% | 150% |
-| --- | :---: | :---: | :---: |
-| Input | 15 ore | 30 ore | 45 ore |
-| Output | 7.5 ingots | 15 ingots | 22.5 ingots |
-| Power | 2.4 MW | 6 MW | 10.8 MW |
+| Class | Fields |
+| --- | --- |
+| `Machine` | `id`, `name`, `tier`, `base_power_mw`, `footprint_tiles`, `build_cost_credits` |
+| `Extractor` (adds) | `base_output_per_min`, `supported_resource_category` |
+| `Crafter` (adds) | nothing |
+| `Resource` | `id`, `name`, `category` |
+| `RecipeInput` | `item_id`, `rate_per_min` |
+| `Recipe` | `id`, `name`, `inputs`, `output_item_id`, `output_rate_per_min` |
+| `PlacedMachine` | `instance_id`, `machine_id`, `assigned_resource_id`, `active_recipe_id`, `dial_percent` |
 
-**Example at 80% (d = 0.8):** 24 ore in, 12 ingots out, about 4.42 MW.
+**Naming pattern:** units go at the end (`_mw`, `_per_min`, `_credits`, `_percent`), and `_id` marks a pointer or identifier.
 
-⚖️ **Tradeoff:** more ingots from the same space, but each ingot costs more power.
-
-### Processor
-
-*Not designed yet.*
-
----
-
-## 📦 Production
-
-### Producer
-
-*Not designed yet.*
+`inputs` is a list of `RecipeInput`, so the Linkwright can take plates and rods together.
