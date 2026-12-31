@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from flowforge.core.models import PlacedMachine, Recipe
+from flowforge.core.models import ItemRate, Machine, PlacedMachine, Recipe, Resource
 
 PLACED: dict[str, Any] = {"instance_id": 1, "machine_id": "producer_mk1"}
 
@@ -15,8 +15,7 @@ FRAME: dict[str, Any] = {
         {"item_id": "iron_plate", "rate_per_min": 9},
         {"item_id": "iron_rod", "rate_per_min": 12},
     ],
-    "output_item_id": "frame",
-    "output_rate_per_min": 3,
+    "outputs": [{"item_id": "frame", "rate_per_min": 3}],
 }
 
 
@@ -26,7 +25,10 @@ def test_idle_machine_is_allowed() -> None:
 
 
 def test_good_recipe_is_allowed() -> None:
-    assert len(Recipe(**FRAME).inputs) == 2
+    recipe = Recipe(**FRAME)
+
+    assert len(recipe.inputs) == 2
+    assert len(recipe.outputs) == 1
 
 
 # Each bad value must be rejected for the expected reason
@@ -47,11 +49,57 @@ def test_bad_placed_machine(change: dict[str, Any], message: str) -> None:
 @pytest.mark.parametrize(
     ("change", "message"),
     [
-        ({"output_item_id": "iron_rod"}, "both input and output"),
+        (
+            {"outputs": [{"item_id": "iron_rod", "rate_per_min": 3}]},
+            "both input and output",
+        ),
         ({"inputs": [{"item_id": "iron_plate", "rate_per_min": 9}] * 2}, "duplicate"),
+        ({"outputs": [{"item_id": "frame", "rate_per_min": 3}] * 2}, "duplicate"),
         ({"inputs": []}, "at least 1 item"),
+        ({"outputs": []}, "at least 1 item"),
     ],
 )
 def test_bad_recipe(change: dict[str, Any], message: str) -> None:
     with pytest.raises(ValidationError, match=message):
         Recipe(**{**FRAME, **change})
+
+
+@pytest.mark.parametrize(
+    ("raw_id", "expected"),
+    [
+        ("Iron Ore", "iron_ore"),
+        ("IRON ORE", "iron_ore"),
+        ("Iron   Ore", "iron_ore"),
+        (" Smelter Mk1 ", "smelter_mk1"),
+        ("iron_ore", "iron_ore"),
+    ],
+)
+def test_slug_id_normalization(raw_id: str, expected: str) -> None:
+    machine = Machine(
+        id=raw_id,
+        name="Test Machine",
+        tier=1,
+        base_power_mw=10,
+        footprint_tiles=4,
+        build_cost_credits=100,
+    )
+
+    assert machine.id == expected
+
+
+def test_placed_machine_ids_are_normalized() -> None:
+    machine = PlacedMachine(instance_id=1, machine_id="SMELTER MK1")
+
+    assert machine.machine_id == "smelter_mk1"
+
+
+def test_resource_id_is_normalized() -> None:
+    resource = Resource(id="IRON ORE", name="Iron Ore", category="Metal")
+
+    assert resource.id == "iron_ore"
+
+
+def test_item_rate_id_is_normalized() -> None:
+    item_rate = ItemRate(item_id="IRON ORE", rate_per_min=30)
+
+    assert item_rate.item_id == "iron_ore"
