@@ -22,7 +22,7 @@
 
 | `name` | Role | Class | `id` (identifier) | `base_power_mw` | `footprint_tiles` | `build_cost_credits` |
 | --- | --- | --- | --- | :---: | :---: | :---: |
-| Borehawk Mk1 (Mark 1) | Mining Rig | Extractor | `mining_rig_mk1` | 10 | 4 | 100 |
+| Borehawk Mk1 | Mining Rig | Extractor | `mining_rig_mk1` | 10 | 4 | 100 |
 | Emberforge Mk1 | Smelter | Crafter | `smelter_mk1` | 6 | 6 | 150 |
 | Pressform Mk1 | Processor | Crafter | `processor_mk1` | 8 | 6 | 200 |
 | Linkwright Mk1 | Producer | Crafter | `producer_mk1` | 14 | 10 | 400 |
@@ -45,8 +45,8 @@
 
 ## 🧩 The first puzzle
 
-One Borehawk feeds one frame line, but that line needs **2.5 Emberforges**.
-The rest of the line: 1 Borehawk, 2 Pressforms, 1 Linkwright, all at 100%.
+One **Borehawk** feeds one frame line, but that line needs **2.5 Emberforges**.
+The rest of the line: 1 **Borehawk**, 2 **Pressforms**, 1 **Linkwright**, all at **100**%.
 
 | Emberforge choice | Whole line power | Space | Credits | Catch |
 | --- | :---: | :---: | :---: | --- |
