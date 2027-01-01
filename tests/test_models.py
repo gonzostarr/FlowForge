@@ -94,7 +94,7 @@ def test_placed_machine_ids_are_normalized() -> None:
 
 
 def test_resource_id_is_normalized() -> None:
-    resource = Resource(id="IRON ORE", name="Iron Ore", category="Metal")
+    resource = Resource(id="IRON ORE", name="Iron Ore", category="ore")
 
     assert resource.id == "iron_ore"
 
@@ -103,3 +103,23 @@ def test_item_rate_id_is_normalized() -> None:
     item_rate = ItemRate(item_id="IRON ORE", rate_per_min=30)
 
     assert item_rate.item_id == "iron_ore"
+
+
+def test_placed_machine_cannot_be_edited() -> None:
+    machine = PlacedMachine(**PLACED)
+
+    with pytest.raises(ValidationError, match="frozen"):
+        machine.dial_percent = 999
+
+
+@pytest.mark.parametrize("category", ["ore", "water", "oil"])
+def test_known_category_is_allowed(category: str) -> None:
+    resource = Resource(id="test", name="Test", category=category)
+
+    assert resource.category == category
+
+
+@pytest.mark.parametrize("category", ["oer", "Ore", "metal"])
+def test_unknown_category_is_rejected(category: str) -> None:
+    with pytest.raises(ValidationError, match="Input should be"):
+        Resource(id="test", name="Test", category=category)
